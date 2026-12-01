@@ -10,6 +10,20 @@ matching entry below; this is enforced by `.github/workflows/pr-checks.yml`.
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-01
+
+### Fixed
+- `files.register` accepts the `fastq_i1` and `fastq_i2` file types that
+  0.18.0 added to the database: `files.py` keeps its own list of file types,
+  which 0.18.0 did not extend, so registering an index read raised
+  `Unknown file_type 'fastq_i1'` — including in noxingest's import stage for
+  any new run. They are archive-tier FASTQs, like `fastq_r1`.
+
+### Added
+- `test_file_types_match_the_schema_enum`: the types `files.py` accepts must
+  be exactly the values of the `sample_files.file_type` ENUM, so the two
+  cannot drift apart again.
+
 ## [0.18.0] - 2026-12-01
 
 ### Added
