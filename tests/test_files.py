@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 
 import mariadb
 import pytest
@@ -35,7 +36,7 @@ from noxdb.files import (
 
 class TestExpectedTier:
     @pytest.mark.parametrize(
-        "ft", ["fastq_r1", "fastq_r2", "fastq_single", "bam"],
+        "ft", ["fastq_r1", "fastq_r2", "fastq_i1", "fastq_i2", "fastq_single", "bam"],
     )
     def test_archive_types(self, ft):
         assert _expected_tier(ft) == "archive"
@@ -664,6 +665,29 @@ def test_register_tar_member(parent_ids, roots):
     assert row["file_size_bytes"] == 123  # the member's size, not the tar's
     assert row["checksum_md5"] == MD5_A
     assert row["storage_tier"] == "archive"
+
+
+@pytest.mark.parametrize("ft,member", [("fastq_i1", "S1_I1.fastq.gz"), ("fastq_i2", "S1_I2.fastq.gz")])
+def test_register_index_read_tar_member(parent_ids, roots, ft, member):
+    # schema 010: the i7/i5 index reads are archived per well beside R1 and R2
+    arc, _ = roots
+    tar = _make_file(arc / "run.tar", b"x" * 4096)
+    with transaction() as cur:
+        fid = files.register(cur, parent_ids, tar, ft, archive_member=member, archive_offset=512,
+                             file_size_bytes=123, checksum_md5=MD5_A)
+    with transaction() as cur:
+        row = files.get(cur, fid)
+    assert (row["file_type"], row["archive_member"], row["storage_tier"]) == (ft, member, "archive")
+
+
+def test_file_types_match_the_schema_enum(db_conn):
+    # files.py keeps its own list of file types; a type the database accepts but files.py does not made
+    # registering the first index read fail in production (noxDB 0.18.0)
+    cur = db_conn.cursor()
+    cur.execute("SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() "
+                "AND TABLE_NAME = 'sample_files' AND COLUMN_NAME = 'file_type'")
+    enum = set(re.findall(r"'([^']+)'", cur.fetchone()[0]))
+    assert files._ALL_TYPES == enum
 
 
 def test_register_plain_file_has_empty_member(parent_ids, roots):

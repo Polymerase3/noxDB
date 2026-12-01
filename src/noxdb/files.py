@@ -11,7 +11,8 @@ Storage tier policy
 -------------------
 File-type → tier is fixed by lab convention:
 
-    fastq_r1 / fastq_r2 / fastq_single / bam           -> archive
+    fastq_r1 / fastq_r2 / fastq_i1 / fastq_i2 /
+    fastq_single / bam                                 -> archive
     counts / beer_norm / zigp_norm / edger_norm /
     zigp_loose / fastq_qc                              -> work
 
@@ -42,12 +43,13 @@ from typing import Any
 
 import mariadb
 
-_ARCHIVE_TYPES = frozenset({"fastq_r1", "fastq_r2", "fastq_single", "bam"})
+# Must list every value of the sample_files.file_type ENUM (test_file_types_match_the_schema_enum).
+_ARCHIVE_TYPES = frozenset({"fastq_r1", "fastq_r2", "fastq_i1", "fastq_i2", "fastq_single", "bam"})
 _WORK_TYPES = frozenset({"counts", "beer_norm", "zigp_norm", "edger_norm", "zigp_loose", "fastq_qc"})
 _ALL_TYPES = _ARCHIVE_TYPES | _WORK_TYPES
 _ALL_TIERS = frozenset({"archive", "work", "scratch", "external"})
 
-_FASTQ_TYPES = frozenset({"fastq_r1", "fastq_r2", "fastq_single"})
+_FASTQ_TYPES = frozenset({"fastq_r1", "fastq_r2", "fastq_i1", "fastq_i2", "fastq_single"})
 _FASTQ_EXTS = (".fastq", ".fastq.gz", ".fq", ".fq.gz")
 
 _MD5_RE = re.compile(r"^[a-f0-9]{32}$")
@@ -319,8 +321,9 @@ def register(
         sample_id: Parent sample. Must already exist.
         file_path: Absolute path on disk.
         file_type: One of the known types (`fastq_r1`, `fastq_r2`,
-            `fastq_single`, `bam`, `counts`, `beer_norm`, `zigp_norm`,
-            `edger_norm`, `zigp_loose`).
+            `fastq_i1`, `fastq_i2`, `fastq_single`, `bam`, `counts`,
+            `beer_norm`, `zigp_norm`, `edger_norm`, `zigp_loose`,
+            `fastq_qc`).
         compute_md5: If ``True``, hash the file. Mutually exclusive with
             ``checksum_md5``.
         checksum_md5: Caller-supplied 32-char lowercase-hex MD5.
