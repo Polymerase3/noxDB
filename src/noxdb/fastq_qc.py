@@ -27,7 +27,8 @@ SetResult = Literal["inserted", "updated", "unchanged"]
 
 COLUMNS = (
     "qc_version", "qc_run_at", "reads_r1", "reads_r2", "pair_ok", "sequencing_run", "n_lanes",
-    "lane_min_frac", "top_index", "index_purity", "barcode_match", "q30_r1", "q30_r2", "avg_qual_r1",
+    "lane_min_frac", "top_index", "index_purity", "purity_i7", "purity_i5", "worst_cycle_i7",
+    "worst_cycle_i5", "barcode_match", "q30_r1", "q30_r2", "avg_qual_r1",
     "avg_qual_r2", "gc_r1", "gc_r2", "dedup_r1", "adapter_max", "polyg_max", "n_max",
     "overrep_top_pct_r1", "depth_rel", "worst_flag", "flags",
 )

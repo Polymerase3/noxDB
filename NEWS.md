@@ -10,6 +10,25 @@ matching entry below; this is enforced by `.github/workflows/pr-checks.yml`.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-01
+
+### Added
+- **The i7 and i5 index reads as sample files**
+  (`schema/010_index_reads.sql`): `sample_files.file_type` gains `fastq_i1`
+  and `fastq_i2`, appended to the ENUM so no stored row changes. noxingest
+  now archives each well's index reads in the run's tar beside R1 and R2,
+  so a well has four FASTQ rows instead of two. Run the migration on
+  `ccr_metadata` before using this release.
+- **Purity per index read** in `sample_fastq_qc`: `purity_i7` and
+  `purity_i5` (the share of a well's reads whose i7, respectively i5, is
+  exactly the barcode, both 0-1 and at least `index_purity`), and
+  `worst_cycle_i7` / `worst_cycle_i5` (the 1-based index cycle whose base
+  differs from the barcode in the most reads). `index_purity` alone could
+  not say which index read loses a barcode's reads; these pin it to one
+  read and one cycle. All four are nullable and stay `NULL` for wells QC'd
+  before noxqc wrote them. `fastq_qc.upsert` takes them.
+- `_import.schema.ALLOWED_FILE_TYPE` accepts `fastq_i1` and `fastq_i2`.
+
 ## [0.17.0] - 2026-11-17
 
 ### Added
